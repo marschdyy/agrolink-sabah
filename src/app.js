@@ -824,19 +824,28 @@ function renderDriverPanel() {
     </div>
   `;
 
-  panel.querySelector('#lorry-cap-form')?.addEventListener('submit', (e) => {
+  
+panel.querySelector('#lorry-cap-form')?.addEventListener('submit', (e) => {
     e.preventDefault();
+
     const total = Number(panel.querySelector('#l-total').value);
     const own = Number(panel.querySelector('#l-own').value);
-    if (total > 0 && own >= 0 && own <= total) {
-      state.lorry.totalCapacityKg = total;
-      state.lorry.ownHarvestKg = own;
-      state.driverError = '';
-      state.driverMessage = '';
-      persistState();
-      renderDriverPanel();
+    const pooled = computeLorryStats(state.lorry, state.batches).pooledKg;
+
+    if (total > 0 && own >= 0 && own + pooled <= total) {
+        state.lorry.totalCapacityKg = total;
+        state.lorry.ownHarvestKg = own;
+        state.driverError = '';
+        state.driverMessage = '';
+        persistState();
+        renderDriverPanel();
+    } else {
+        state.driverError = `Invalid capacity. Your total load would be ${own + pooled} kg, but the lorry capacity is ${total} kg.`;
+        state.driverMessage = '';
+        renderDriverPanel();
     }
-  });
+});
+
 
   panel.querySelector('#btn-dispatch-lorry')?.addEventListener('click', () => {
     const res = dispatchPooledLorry(state.batches);
